@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deosai vegetation map | Web GIS Application, Lab Assignment 4</title>
+  <meta name="description" content="Summer 2026 vegetation in Deosai National Park, mapped from Sentinel-2 NDVI on a 1 km grid with the ArcGIS Maps SDK for JavaScript.">
+  <meta name="author" content="Muhammad Abdullah">
+  <link rel="canonical" href="https://deosai-vegetation-web-gis.vercel.app/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Deosai vegetation map">
+  <meta property="og:description" content="Summer 2026 vegetation in Deosai National Park, mapped from Sentinel-2 NDVI on a 1 km grid with the ArcGIS Maps SDK for JavaScript.">
+  <meta property="og:url" content="https://deosai-vegetation-web-gis.vercel.app/">
+  <meta property="og:image" content="https://deosai-vegetation-web-gis.vercel.app/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="NDVI picture of Deosai National Park beside the title Deosai vegetation map">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preload" href="/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link id="esri-theme" rel="stylesheet" href="https://js.arcgis.com/5.2/esri/themes/light/main.css">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/theme-init.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <nav class="globalnav" aria-label="Global">
+    <div class="globalnav-content">
+      <a class="globalnav-brand" href="./" id="brand-link">Deosai vegetation</a>
+      <ul class="globalnav-list">
+        <li><a class="globalnav-link" href="#map">Map</a></li><li><a class="globalnav-link" href="#findings">Findings</a></li><li><a class="globalnav-link" href="#ndvi">NDVI</a></li><li><a class="globalnav-link" href="#reflection">Reflection</a></li>
+        <li class="globalnav-indicator" aria-hidden="true"></li>
+      </ul>
+      <div class="globalnav-actions">
+        <button class="globalnav-icon theme-toggle" type="button" aria-label="Switch to dark mode">
+          <svg class="theme-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <mask id="theme-icon-mask"><rect width="24" height="24" fill="#fff"/><circle class="theme-icon-cut" cx="24" cy="4" r="7" fill="#000"/></mask>
+            <g mask="url(#theme-icon-mask)"><circle class="theme-icon-core" cx="12" cy="12" r="4.5" fill="currentColor"/></g>
+            <g class="theme-icon-rays" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+              <line x1="12" y1="2.5" x2="12" y2="4.5"/><line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(45 12 12)"/>
+              <line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(90 12 12)"/><line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(135 12 12)"/>
+              <line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(180 12 12)"/><line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(225 12 12)"/>
+              <line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(270 12 12)"/><line x1="12" y1="2.5" x2="12" y2="4.5" transform="rotate(315 12 12)"/>
+            </g>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <nav class="section-chips" aria-label="Sections">
+    <div class="section-chips-track">
+      <a class="section-chip" href="#map">Map</a><a class="section-chip" href="#findings">Findings</a><a class="section-chip" href="#ndvi">NDVI</a><a class="section-chip" href="#reflection">Reflection</a>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-content">
+        <div class="hero-copy">
+          <p class="eyebrow">Vegetation Assessment in National Parks</p>
+          <h1 class="hero-headline" id="hero-title">Deosai vegetation map</h1>
+          <p class="hero-subhead">Where plants grow on a plateau 4,000 metres up, measured from Sentinel-2 in summer 2026.</p>
+          <div class="button-group">
+            <a class="button" href="#map" data-magnetic><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z"/><path d="M15 5.764v15"/><path d="M9 3.236v15"/></svg>Open the map</a>
+            <a class="button button-secondary" href="#ndvi"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>See the method</a>
+          </div>
+        </div>
+        <img class="hero-image" src="/data/ndvi_2026.webp" width="1800" height="1517" fetchpriority="high" alt="NDVI picture of Deosai National Park. Dark teal vegetation branches along the streams of the central plain and pale bare ground covers the surrounding ridges.">
+      </div>
+    </section>
+
+    <section class="section" id="map" aria-labelledby="map-title">
+      <div class="viewport-content">
+        <h2 class="section-headline" id="map-title">Vegetation cover, summer 2026</h2>
+        <p class="section-intro">Each square is one kilometre wide. Select one to read its NDVI, plant cover and elevation.</p>
+        <div class="map-layout">
+          <div class="map-card" id="map-card">
+            <div class="map-canvas" id="map-canvas" role="region" aria-label="Interactive map of vegetation in Deosai National Park"></div>
+            <div class="map-skeleton" id="map-skeleton" aria-hidden="true"><img src="/data/ndvi_2026.webp" alt="" width="1800" height="1517"></div>
+            <div class="map-bar">
+              <div class="search" id="search" role="search">
+                <button class="map-button" type="button" id="search-toggle" aria-expanded="false" aria-controls="search-field"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg><span class="visually-hidden">Search the map</span></button>
+                <div class="search-field" id="search-field" inert>
+                  <input id="search-input" type="text" placeholder="Place or cell ID" aria-label="Place or cell ID" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="search-list" aria-autocomplete="list">
+                  <button class="search-close" type="button" id="search-close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg><span class="visually-hidden">Close search</span></button>
+                </div>
+                <ul class="search-list" id="search-list" role="listbox" aria-label="Search results" hidden></ul>
+              </div>
+              <div class="menu-anchor">
+                <button class="map-button" type="button" id="basemap-button" aria-haspopup="menu" aria-expanded="false" aria-controls="basemap-menu"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m12 2 10 5-10 5L2 7Z"/><path d="m2 12 10 5 10-5"/><path d="m2 17 10 5 10-5"/></svg><span class="visually-hidden">Change basemap</span></button>
+                <div class="menu" id="basemap-menu" role="menu" aria-label="Basemap" inert>
+                  <button type="button" role="menuitemradio" aria-checked="true" data-basemap="canvas" tabindex="-1">Plain</button><button type="button" role="menuitemradio" aria-checked="false" data-basemap="topo-vector" tabindex="-1">Topographic</button><button type="button" role="menuitemradio" aria-checked="false" data-basemap="satellite" tabindex="-1">Satellite</button><button type="button" role="menuitemradio" aria-checked="false" data-basemap="terrain" tabindex="-1">Terrain</button>
+                </div>
+              </div>
+            </div>
+            <div class="map-zoom" role="group" aria-label="Map navigation">
+              <button class="map-button" type="button" id="zoom-in"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg><span class="visually-hidden">Zoom in</span></button>
+              <button class="map-button" type="button" id="zoom-out"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14"/></svg><span class="visually-hidden">Zoom out</span></button>
+              <button class="map-button" type="button" id="zoom-home"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1Z"/></svg><span class="visually-hidden">Show the whole park</span></button>
+            </div>
+          </div>
+
+          <aside class="panel" aria-label="Map controls">
+            <div class="panel-block">
+              <h3 class="eyebrow" id="colour-title">Colour squares by</h3>
+              <div class="segment" role="radiogroup" aria-labelledby="colour-title">
+                <span class="segment-pill" aria-hidden="true"></span>
+                <button type="button" role="radio" aria-checked="true" data-mode="ndvi">NDVI</button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="cover">Cover</button>
+                <button type="button" role="radio" aria-checked="false" tabindex="-1" data-mode="elevation">Height</button>
+              </div>
+              <ul class="legend" id="legend" aria-label="Legend"></ul>
+            </div>
+            <div class="panel-block">
+              <h3 class="eyebrow">Layers</h3>
+              <ul class="switches">
+                <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="grid"><span><span class="switch-label">Vegetation grid</span><span class="switch-note">ArcGIS Online</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
+                <li><button class="switch" type="button" role="switch" aria-checked="false" data-layer="image"><span><span class="switch-label">NDVI picture</span><span class="switch-note">40 m pixels</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
+                <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="boundary"><span><span class="switch-label">Park boundary</span><span class="switch-note">OpenStreetMap</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
+                <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="places"><span><span class="switch-label">Places</span><span class="switch-note">Wikidata</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
+              </ul>
+            </div>
+            <div class="panel-block">
+              <h3 class="eyebrow">Selected square</h3>
+              <div class="selected" id="selected">
+                <p class="selected-empty">None yet. Select a square on the map.</p>
+                <div class="selected-body" hidden>
+                  <div>
+                    <p class="selected-title" id="selected-title"></p>
+                    <p class="selected-meta" id="selected-meta"></p>
+                  </div>
+                  <button class="heart" type="button" id="heart" aria-pressed="false">
+                    <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                      <clipPath id="heart-clip"><path d="M12 21C5.5 15.8 2.5 12.5 2.5 8.6 2.5 5.8 4.7 3.5 7.4 3.5c1.8 0 3.5 1 4.6 2.6 1.1-1.6 2.8-2.6 4.6-2.6 2.7 0 4.9 2.3 4.9 5.1 0 3.9-3 7.2-9.5 12.4Z"/></clipPath>
+                      <g clip-path="url(#heart-clip)"><path class="heart-liquid" d="M-24 3q3-3 6 0t6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0 6 0V30H-24Z"/></g>
+                      <path d="M12 21C5.5 15.8 2.5 12.5 2.5 8.6 2.5 5.8 4.7 3.5 7.4 3.5c1.8 0 3.5 1 4.6 2.6 1.1-1.6 2.8-2.6 4.6-2.6 2.7 0 4.9 2.3 4.9 5.1 0 3.9-3 7.2-9.5 12.4Z" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                    </svg>
+                    <span class="visually-hidden">Save this square</span>
+                  </button>
+                </div>
+              </div>
+              <div class="saved" id="saved" hidden>
+                <ul class="saved-list" id="saved-list" aria-label="Saved squares"></ul>
+                <button class="hold" type="button" id="clear-saved"><span class="hold-fill" aria-hidden="true"></span><span class="hold-label">Hold to clear saved</span></button>
+              </div>
+            </div>
+          </aside>
+        </div>
+        <div class="map-status">
+          <p class="status-text" id="status-text" role="status">Loading the vegetation layer</p>
+          <button class="button progress-button" type="button" id="download" disabled><span class="progress-fill" aria-hidden="true"></span><span class="progress-label"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><span id="download-label">Download CSV</span></span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="findings" aria-labelledby="findings-title">
+      <div class="viewport-content">
+        <h2 class="section-headline" id="findings-title">What the map shows</h2>
+        <div class="about-copy">
+          <p>More than half of the park, 57 percent, had an NDVI of 0.2 or higher in summer 2026. The average across all 1,590 square kilometres was 0.26.</p>
+          <p>The densest growth follows the streams and wet meadows of the central plain. The ridges around it are mostly bare rock and snow.</p>
+        </div>
+        <div class="figure" data-settle>
+          <h3 class="card-title">Area by cover class</h3>
+          <div class="stack" aria-hidden="true"><span class="c0" style="flex-grow:24.4"></span><span class="c1" style="flex-grow:18.7"></span><span class="c2" style="flex-grow:31.2"></span><span class="c3" style="flex-grow:14.0"></span><span class="c4" style="flex-grow:11.8"></span></div>
+          <table class="class-table">
+            <thead><tr><th scope="col">Class</th><th scope="col">NDVI</th><th scope="col">Area</th><th scope="col">Share</th></tr></thead>
+            <tbody><tr><th scope="row"><span class="swatch c0" aria-hidden="true"></span>Bare or water</th><td>below 0.1</td><td>386 km²</td><td>24%</td></tr><tr><th scope="row"><span class="swatch c1" aria-hidden="true"></span>Very sparse</th><td>0.1 to 0.2</td><td>296 km²</td><td>19%</td></tr><tr><th scope="row"><span class="swatch c2" aria-hidden="true"></span>Sparse</th><td>0.2 to 0.35</td><td>495 km²</td><td>31%</td></tr><tr><th scope="row"><span class="swatch c3" aria-hidden="true"></span>Moderate</th><td>0.35 to 0.5</td><td>222 km²</td><td>14%</td></tr><tr><th scope="row"><span class="swatch c4" aria-hidden="true"></span>Dense</th><td>0.5 and above</td><td>187 km²</td><td>12%</td></tr></tbody>
+          </table>
+        </div>
+        <div class="figure" data-settle>
+          <h3 class="card-title">Average NDVI by elevation</h3>
+          <p class="figure-note">Cover peaks between 4,000 and 4,200 metres, <mark>then drops by four fifths above 4,600 metres</mark>, where the pictures show rock and snow.</p>
+          <dl class="bars"><div><dt>4,800 to 5,000 m</dt><dd><span class="bar" style="width:8.5%" aria-hidden="true"></span><span>0.03</span></dd></div><div><dt>4,600 to 4,800 m</dt><dd><span class="bar" style="width:16.5%" aria-hidden="true"></span><span>0.07</span></dd></div><div><dt>4,400 to 4,600 m</dt><dd><span class="bar" style="width:42.2%" aria-hidden="true"></span><span>0.17</span></dd></div><div><dt>4,200 to 4,400 m</dt><dd><span class="bar" style="width:76.5%" aria-hidden="true"></span><span>0.31</span></dd></div><div><dt>4,000 to 4,200 m</dt><dd><span class="bar" style="width:92.0%" aria-hidden="true"></span><span>0.37</span></dd></div><div><dt>3,800 to 4,000 m</dt><dd><span class="bar" style="width:89.5%" aria-hidden="true"></span><span>0.36</span></dd></div><div><dt>3,600 to 3,800 m</dt><dd><span class="bar" style="width:80.2%" aria-hidden="true"></span><span>0.32</span></dd></div></dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ndvi" aria-labelledby="ndvi-title">
+      <div class="viewport-content">
+        <h2 class="section-headline" id="ndvi-title">How NDVI was measured</h2>
+        <p class="section-intro">Healthy leaves absorb red light and reflect near infrared. NDVI compares the two bands: values near zero are rock, water or snow, and higher values mean more green leaf.</p>
+        <div class="compare" id="compare">
+          <img src="/data/true_colour_2026.webp" width="1800" height="1517" loading="lazy" alt="True colour Sentinel-2 picture of the park">
+          <img class="compare-top" src="/data/ndvi_2026.webp" width="1800" height="1517" loading="lazy" alt="NDVI picture of the same area">
+          <div class="compare-tags" aria-hidden="true"><span>NDVI</span><span>True colour</span></div>
+          <div class="compare-line" aria-hidden="true"><span class="compare-handle"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/></svg></span></div>
+          <input type="range" id="compare-range" min="0" max="100" value="50" aria-label="Share of the picture showing NDVI">
+        </div>
+        <div class="method">
+          <div>
+            <h3 class="card-title">Earth Engine script</h3>
+            <p>The script takes the 29 Sentinel-2 scenes from 10 July to 31 August 2026 that were under 60 percent cloud, removes cloud and shadow, and keeps the median NDVI of each pixel.</p>
+            <p>The class limits (0.1, 0.2, 0.35 and 0.5) were chosen for this project. They have not been checked against field plots.</p>
+            <a class="button" href="https://github.com/muhammad1502/Deosai-Vegetation-Web-GIS-Lab-Assignment-4/blob/main/gee/ndvi_deosai.js" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Full script<span class="visually-hidden">, opens in a new tab</span></a>
+          </div>
+          <pre tabindex="0" aria-label="Main lines of the Earth Engine script"><code>var scenes = ee.ImageCollection(
+    'COPERNICUS/S2_SR_HARMONIZED')
+  .filterBounds(park)
+  .filterDate('2026-07-10', '2026-09-01')
+  .filter(ee.Filter.lt(
+    'CLOUDY_PIXEL_PERCENTAGE', 60));
+
+// (NIR - Red) / (NIR + Red)
+function addNdvi(image) {
+  return image.addBands(image
+    .normalizedDifference(['B8', 'B4'])
+    .rename('NDVI'));
+}
+
+var ndvi = scenes.map(maskClouds)
+  .map(addNdvi).select('NDVI')
+  .median().clip(park);</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reflection" aria-labelledby="reflection-title">
+      <div class="viewport-content">
+        <h2 class="section-headline" id="reflection-title">Comparing the platforms</h2>
+        <blockquote class="pull">“Earth Engine to analyse, ArcGIS Online to host, the JavaScript SDK to present.”</blockquote>
+        <div class="reflection">
+          <p>ArcGIS Online asked for the least code. Uploading one GeoJSON file, describing it and sharing it took a few forms. The cost is control: a free public account cannot publish a hosted feature layer, and styling stays within the options it offers.</p>
+          <p>The ArcGIS Maps SDK for JavaScript sat at the other end. Every layer, button and transition is code, so the page behaves the way I want, but it needed HTML, CSS and JavaScript, plus testing on phones and in both themes.</p>
+          <p>Google Earth Engine did the heavy analysis. A short script filtered 29 Sentinel-2 scenes, masked cloud and computed a median NDVI without downloading any imagery. Its limits are compute quotas, a plain map display, and results that depend on choices such as dates, cloud masks and class limits. NDVI also cannot identify species, and snow, water and thin soil all read low.</p>
+          <p>Together they split the work well: Earth Engine to analyse, ArcGIS Online to host, the JavaScript SDK to present. For a quick map I would stay in ArcGIS Online. For full control over the final output I would write the code again.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="viewport-content">
+      <div class="footer-directory">
+        <div><h2 class="footer-heading">Sections</h2><ul><li><a href="#map">Map</a></li><li><a href="#findings">Findings</a></li><li><a href="#ndvi">NDVI</a></li><li><a href="#reflection">Reflection</a></li></ul></div>
+        <div><h2 class="footer-heading">Data</h2><ul>
+          <li><a href="https://dataspace.copernicus.eu/" target="_blank" rel="noopener noreferrer">Copernicus Sentinel-2<span class="visually-hidden">, opens in a new tab</span></a></li>
+          <li><a href="https://www.openstreetmap.org/relation/17007574" target="_blank" rel="noopener noreferrer">OpenStreetMap boundary<span class="visually-hidden">, opens in a new tab</span></a></li>
+          <li><a href="https://www.wikidata.org/" target="_blank" rel="noopener noreferrer">Wikidata places<span class="visually-hidden">, opens in a new tab</span></a></li>
+        </ul></div>
+        <div><h2 class="footer-heading">Project</h2><ul>
+          <li><a href="https://github.com/muhammad1502/Deosai-Vegetation-Web-GIS-Lab-Assignment-4" target="_blank" rel="noopener noreferrer">Source code<span class="visually-hidden">, opens in a new tab</span></a></li>
+          <li><a href="/data/deosai_vegetation_grid.geojson" download>Grid as GeoJSON</a></li>
+        </ul></div>
+      </div>
+      <div class="footer-legal">
+        <p>Muhammad Abdullah · FA23-BRG-040 · COMSATS University Islamabad</p>
+        <p>Contains modified Copernicus Sentinel data 2026 and Copernicus DEM. Boundary © OpenStreetMap contributors.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script type="module" src="https://js.arcgis.com/5.2/"></script>
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

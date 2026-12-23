@@ -1,0 +1,7 @@
+[
+  { "name": "Sheosar Lake", "kind": "Lake", "lon": 75.23583, "lat": 34.99111 },
+  { "name": "Barwai", "kind": "Mountain", "lon": 75.27567, "lat": 35.10131 },
+  { "name": "Burji La", "kind": "Pass", "lon": 75.51747, "lat": 35.18202 },
+  { "name": "Barwai Lungma", "kind": "Stream", "lon": 75.41222, "lat": 35.025 },
+  { "name": "Kalapani", "kind": "Stream", "lon": 75.44312, "lat": 34.91798 }
+]
