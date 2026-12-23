@@ -11,31 +11,36 @@ A one-page Web GIS that shows where vegetation grew in Deosai National Park in s
 
 | Part | Where |
 | --- | --- |
-| Build | 1,706 one-kilometre squares with NDVI, cover class and elevation, shared publicly in ArcGIS Online |
+| Build | 1,704 one-kilometre squares with NDVI, cover class and elevation, shared publicly in ArcGIS Online; NDVI tiles at 10 m; 159,266 hectare readings |
 | Code | `public/`: basemaps, layer switches, legend, pop-ups, search, zoom and CSV download |
 | Analyze | `gee/ndvi_deosai.js`: median Sentinel-2 NDVI, 10 July to 31 August 2026 |
 | Reflect | The "Comparing the platforms" section of the page |
 
 ## Results
 
-- The mean NDVI across the park (1,590 km²) was 0.26 and the median was 0.23.
-- 57% of the park had an NDVI of 0.2 or higher.
+- The mean NDVI across the park (1,590 km²) was 0.26 and the median was 0.22.
+- 55% of the park had an NDVI of 0.2 or higher.
 - NDVI was highest between 4,000 and 4,200 m (0.37 on average) and fell to 0.07 between 4,600 and 4,800 m.
 
 ![NDVI of Deosai National Park in Google Earth Engine](docs/earth-engine-ndvi.png)
 
 The class limits (0.1, 0.2, 0.35 and 0.5) were chosen for this project and have not been checked against field plots. The lowest class includes water and snow as well as bare ground.
 
-## Hosted feature layer
+## Limits, with evidence
 
-ArcGIS public accounts [cannot publish hosted feature layers](https://support.esri.com/en-us/knowledge-base/faq-can-a-user-with-a-public-account-publish-hosted-fea-000012093), so the map reads the GeoJSON item shared in ArcGIS Online. To use a hosted layer, publish `public/data/deosai_vegetation_grid.geojson` from an organizational account, share it with everyone, and put its `/FeatureServer/0` address in `HOSTED_LAYER` at the top of `public/app.js`.
+| Limit | Evidence |
+| --- | --- |
+| No hosted feature layer from a free account | Esri's [ArcGIS Online FAQ](https://doc.esri.com/en/arcgis-online/latest/reference/faq.html), "What are the limitations of a public account?", lists publishing hosted layers among the things a public account cannot do |
+| No NDVI finer than 10 m | The Earth Engine script prints the native pixel size of bands B4 and B8: 10 and 10 |
+
+The map therefore reads the GeoJSON item shared in ArcGIS Online. To use a hosted layer, publish `public/data/deosai_vegetation_grid.geojson` from an organizational account, share it with everyone, and put its `/FeatureServer/0` address in `HOSTED_LAYER` at the top of `public/app.js`.
 
 If ArcGIS Online does not answer, the page falls back to the copy in `public/data/` and says so under the map.
 
 ## Rebuild the data
 
-1. Run `gee/ndvi_deosai.js` in the Earth Engine Code Editor and download the GeoTIFF and PNG it prints.
-2. Run `python scripts/build_layers.py deosai_ndvi_2026.tif boundary.geojson`, where the boundary is the geometry of OpenStreetMap relation 17007574.
+1. Run `gee/ndvi_deosai.js` in the Earth Engine Code Editor and download the four GeoTIFF parts and the PNG it prints, one at a time.
+2. Run `python scripts/build_layers.py boundary.geojson part1.tif part2.tif part3.tif part4.tif`, where the boundary is the geometry of OpenStreetMap relation 17007574.
 
 ## Run locally
 

@@ -86,11 +86,20 @@ print('Area by class (km2): 0 bare or water, 1 very sparse, 2 sparse, 3 moderate
 print(ui.Chart.image.histogram({image: ndvi, region: park, scale: 120, minBucketWidth: 0.05})
   .setOptions({title: 'NDVI distribution', legend: {position: 'none'}, colors: ['2E8F96']}));
 
-// NDVI and elevation at 40 m, used to build the web map layers.
+// The red and near infrared bands have 10 m pixels, so nothing finer exists to export.
+print('Native pixel size (m), B4 and B8',
+  scenes.first().select('B4').projection().nominalScale(),
+  scenes.first().select('B8').projection().nominalScale());
+
+// NDVI (times 10,000) and elevation at 10 m, in four parts to stay under the download limit.
 var elevation = ee.ImageCollection('COPERNICUS/DEM/GLO30').select('DEM').mosaic().rename('elevation');
-print('GeoTIFF', ndvi.addBands(elevation.clip(park)).toFloat().getDownloadURL({
-  name: 'deosai_ndvi_2026', region: park.bounds(), scale: 40, crs: 'EPSG:32643', format: 'GEO_TIFF'
-}));
+var layers = ndvi.multiply(10000).round().addBands(elevation.clip(park)).unmask(-32768).toInt16();
+[[512680, 3869620], [542180, 3869620], [512680, 3844840], [542180, 3844840]].forEach(function(corner, i) {
+  print('GeoTIFF part ' + (i + 1), layers.getDownloadURL({
+    name: 'deosai_10m_' + (i + 1), format: 'GEO_TIFF', crs: 'EPSG:32643',
+    crs_transform: [10, 0, corner[0], 0, -10, corner[1] + 24780], dimensions: [2950, 2478]
+  }));
+});
 
 // True colour composite from the same scenes, for the comparison slider.
 var trueColour = scenes.map(maskClouds).median().clip(park)

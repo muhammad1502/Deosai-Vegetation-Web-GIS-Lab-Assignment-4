@@ -28,6 +28,9 @@ let basemapChoice = "canvas";
 let selected = null;
 const layers = {};
 
+// Zoomed in, the squares fade away and the 10 m picture under them takes over.
+const GRID_FADE = [{ scale: 160000, value: "opacity(100%)" }, { scale: 70000, value: "opacity(0%)" }];
+
 /* Theme */
 
 function setTheme(next) {
@@ -49,7 +52,8 @@ function syncTheme() {
 $(".theme-toggle").addEventListener("click", () => {
   const next = isDark() ? "light" : "dark";
   try { localStorage.setItem("theme-mode", next); } catch {}
-  if (document.startViewTransition) document.startViewTransition(() => setTheme(next));
+  // A slow device can skip the fade; the theme still changes.
+  if (document.startViewTransition) document.startViewTransition(() => setTheme(next)).ready.catch(() => {});
   else setTheme(next);
 });
 syncTheme();
@@ -115,11 +119,11 @@ async function loadGrid() {
 }
 
 async function initMap() {
-  const names = ["Map", "views/MapView", "layers/FeatureLayer", "layers/GeoJSONLayer", "layers/MediaLayer", "layers/GraphicsLayer",
-    "layers/support/ImageElement", "layers/support/ExtentAndRotationGeoreference", "geometry/Extent", "Graphic", "core/reactiveUtils"];
-  const [EsriMap, MapView, FeatureLayer, GeoJSONLayer, MediaLayer, GraphicsLayer, ImageElement, Georeference, Extent, Graphic, reactiveUtils] =
+  const names = ["Map", "views/MapView", "layers/FeatureLayer", "layers/GeoJSONLayer", "layers/WebTileLayer", "layers/GraphicsLayer",
+    "layers/support/TileInfo", "geometry/operators/projectOperator", "geometry/SpatialReference", "geometry/Extent", "Graphic", "core/reactiveUtils"];
+  const [EsriMap, MapView, FeatureLayer, GeoJSONLayer, WebTileLayer, GraphicsLayer, TileInfo, projectOperator, SpatialReference, Extent, Graphic, reactiveUtils] =
     await $arcgis.import(names.map((n) => `@arcgis/core/${n}.js`));
-  sdk = { FeatureLayer, GeoJSONLayer, Graphic };
+  sdk = { FeatureLayer, GeoJSONLayer, Graphic, projectOperator, utm: new SpatialReference({ wkid: 32643 }) };
 
   const [summary, places, loaded] = await Promise.all([
     fetch("/data/summary.json").then((r) => r.json()),
@@ -131,10 +135,12 @@ async function initMap() {
   grid = loaded.layer;
 
   layers.grid = grid;
-  layers.image = new MediaLayer({
-    title: "NDVI picture", visible: false,
-    source: [new ImageElement({ image: new URL("/data/ndvi_2026.webp", location.href).href, georeference: new Georeference({ extent }) })]
+  layers.image = new WebTileLayer({
+    title: "NDVI picture", urlTemplate: `${location.origin}/tiles/{level}/{col}/{row}.webp`,
+    copyright: "Copernicus Sentinel data 2026", fullExtent: extent, tileInfo: TileInfo.create({ size: 256, numLODs: 15 })
   });
+  grid.effect = GRID_FADE;
+  loadHectares(summary.hectares);
   layers.boundary = new GeoJSONLayer({
     url: "/data/park_boundary.geojson", title: "Park boundary", copyright: "© OpenStreetMap contributors", popupEnabled: false,
     renderer: { type: "simple", symbol: { type: "simple-fill", color: [0, 0, 0, 0], outline: { color: "#0f6f77", width: 2 } } }
@@ -194,8 +200,36 @@ function selectCell(graphic) {
   syncHeart();
 }
 
+// One average for every hectare of the park: 100 for each square on the map.
+let hectares;
+async function loadHectares(info) {
+  try {
+    const [response] = await Promise.all([fetch("/data/hectares.i16"), sdk.projectOperator.projectLoad()]);
+    if (!response.ok) throw new Error(`hectares.i16 answered ${response.status}`);
+    const values = new DataView(await response.arrayBuffer());
+    // Download managers can swallow a data file and hand the page an empty one.
+    if (values.byteLength !== info.rows * info.cols * 4) throw new Error("hectares.i16 arrived incomplete");
+    hectares = { ...info, view: values };
+  } catch (err) {
+    console.warn("Hectare values did not load.", err);
+  }
+}
+function readHectare(point) {
+  if (!hectares) return null;
+  const { x, y } = sdk.projectOperator.projectExecute(point, sdk.utm);
+  const col = Math.floor((x - hectares.west) / 100);
+  const row = Math.floor((hectares.north - y) / 100);
+  if (col < 0 || row < 0 || col >= hectares.cols || row >= hectares.rows) return null;
+  const at = (block) => hectares.view.getInt16(((block * hectares.rows + row) * hectares.cols + col) * 2, true);
+  return at(0) === -32768 ? null : { ndvi: at(0) / 10000, elevation: at(1) };
+}
+
 function openCell(graphic, location) {
   selectCell(graphic);
+  const hectare = readHectare(location);
+  $("#selected-hectare").textContent = hectare
+    ? `This hectare: NDVI ${hectare.ndvi.toFixed(2)} at ${hectare.elevation.toLocaleString("en")} m`
+    : "No clear reading for this hectare";
   // On a phone the pop-up sits along the bottom edge, where it cannot be cut off.
   view.openPopup({
     features: [graphic], location, dockEnabled: view.width < 600,
@@ -244,6 +278,7 @@ $$(".switch").forEach((button) => button.addEventListener("click", () => {
   button.setAttribute("aria-checked", on);
   button.classList.add("has-moved");
   if (layers[button.dataset.layer]) layers[button.dataset.layer].visible = on;
+  if (button.dataset.layer === "image" && grid) grid.effect = on ? GRID_FADE : null;
 }));
 
 /* Basemap menu: grows out of the button that opened it */

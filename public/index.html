@@ -76,7 +76,7 @@
     <section class="section" id="map" aria-labelledby="map-title">
       <div class="viewport-content">
         <h2 class="section-headline" id="map-title">Vegetation cover, summer 2026</h2>
-        <p class="section-intro">Each square is one kilometre wide. Select one to read its NDVI, plant cover and elevation.</p>
+        <p class="section-intro">Each square is one kilometre wide. Select one to read its NDVI, plant cover and elevation, or zoom in to see 10 metre detail.</p>
         <div class="map-layout">
           <div class="map-card" id="map-card">
             <div class="map-canvas" id="map-canvas" role="region" aria-label="Interactive map of vegetation in Deosai National Park"></div>
@@ -119,7 +119,7 @@
               <h3 class="eyebrow">Layers</h3>
               <ul class="switches">
                 <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="grid"><span><span class="switch-label">Vegetation grid</span><span class="switch-note">ArcGIS Online</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
-                <li><button class="switch" type="button" role="switch" aria-checked="false" data-layer="image"><span><span class="switch-label">NDVI picture</span><span class="switch-note">40 m pixels</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
+                <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="image"><span><span class="switch-label">NDVI picture</span><span class="switch-note">10 m pixels, zoom in to see</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
                 <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="boundary"><span><span class="switch-label">Park boundary</span><span class="switch-note">OpenStreetMap</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
                 <li><button class="switch" type="button" role="switch" aria-checked="true" data-layer="places"><span><span class="switch-label">Places</span><span class="switch-note">Wikidata</span></span><span class="switch-track" aria-hidden="true"><span class="switch-knob"></span></span></button></li>
               </ul>
@@ -132,6 +132,7 @@
                   <div>
                     <p class="selected-title" id="selected-title"></p>
                     <p class="selected-meta" id="selected-meta"></p>
+                    <p class="selected-meta" id="selected-hectare"></p>
                   </div>
                   <button class="heart" type="button" id="heart" aria-pressed="false">
                     <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -161,21 +162,21 @@
       <div class="viewport-content">
         <h2 class="section-headline" id="findings-title">What the map shows</h2>
         <div class="about-copy">
-          <p>More than half of the park, 57 percent, had an NDVI of 0.2 or higher in summer 2026. The average across all 1,590 square kilometres was 0.26.</p>
+          <p>More than half of the park, 55 percent, had an NDVI of 0.2 or higher in summer 2026. The average across all 1,590 square kilometres was 0.26.</p>
           <p>The densest growth follows the streams and wet meadows of the central plain. The ridges around it are mostly bare rock and snow.</p>
         </div>
         <div class="figure" data-settle>
           <h3 class="card-title">Area by cover class</h3>
-          <div class="stack" aria-hidden="true"><span class="c0" style="flex-grow:24.4"></span><span class="c1" style="flex-grow:18.7"></span><span class="c2" style="flex-grow:31.2"></span><span class="c3" style="flex-grow:14.0"></span><span class="c4" style="flex-grow:11.8"></span></div>
+          <div class="stack" aria-hidden="true"><span class="c0" style="flex-grow:25.3"></span><span class="c1" style="flex-grow:19.3"></span><span class="c2" style="flex-grow:29.3"></span><span class="c3" style="flex-grow:13.4"></span><span class="c4" style="flex-grow:12.7"></span></div>
           <table class="class-table">
             <thead><tr><th scope="col">Class</th><th scope="col">NDVI</th><th scope="col">Area</th><th scope="col">Share</th></tr></thead>
-            <tbody><tr><th scope="row"><span class="swatch c0" aria-hidden="true"></span>Bare or water</th><td>below 0.1</td><td>386 km²</td><td>24%</td></tr><tr><th scope="row"><span class="swatch c1" aria-hidden="true"></span>Very sparse</th><td>0.1 to 0.2</td><td>296 km²</td><td>19%</td></tr><tr><th scope="row"><span class="swatch c2" aria-hidden="true"></span>Sparse</th><td>0.2 to 0.35</td><td>495 km²</td><td>31%</td></tr><tr><th scope="row"><span class="swatch c3" aria-hidden="true"></span>Moderate</th><td>0.35 to 0.5</td><td>222 km²</td><td>14%</td></tr><tr><th scope="row"><span class="swatch c4" aria-hidden="true"></span>Dense</th><td>0.5 and above</td><td>187 km²</td><td>12%</td></tr></tbody>
+            <tbody><tr><th scope="row"><span class="swatch c0" aria-hidden="true"></span>Bare or water</th><td>below 0.1</td><td>402 km²</td><td>25%</td></tr><tr><th scope="row"><span class="swatch c1" aria-hidden="true"></span>Very sparse</th><td>0.1 to 0.2</td><td>306 km²</td><td>19%</td></tr><tr><th scope="row"><span class="swatch c2" aria-hidden="true"></span>Sparse</th><td>0.2 to 0.35</td><td>466 km²</td><td>29%</td></tr><tr><th scope="row"><span class="swatch c3" aria-hidden="true"></span>Moderate</th><td>0.35 to 0.5</td><td>212 km²</td><td>13%</td></tr><tr><th scope="row"><span class="swatch c4" aria-hidden="true"></span>Dense</th><td>0.5 and above</td><td>201 km²</td><td>13%</td></tr></tbody>
           </table>
         </div>
         <div class="figure" data-settle>
           <h3 class="card-title">Average NDVI by elevation</h3>
           <p class="figure-note">Cover peaks between 4,000 and 4,200 metres, <mark>then drops by four fifths above 4,600 metres</mark>, where the pictures show rock and snow.</p>
-          <dl class="bars"><div><dt>4,800 to 5,000 m</dt><dd><span class="bar" style="width:8.5%" aria-hidden="true"></span><span>0.03</span></dd></div><div><dt>4,600 to 4,800 m</dt><dd><span class="bar" style="width:16.5%" aria-hidden="true"></span><span>0.07</span></dd></div><div><dt>4,400 to 4,600 m</dt><dd><span class="bar" style="width:42.2%" aria-hidden="true"></span><span>0.17</span></dd></div><div><dt>4,200 to 4,400 m</dt><dd><span class="bar" style="width:76.5%" aria-hidden="true"></span><span>0.31</span></dd></div><div><dt>4,000 to 4,200 m</dt><dd><span class="bar" style="width:92.0%" aria-hidden="true"></span><span>0.37</span></dd></div><div><dt>3,800 to 4,000 m</dt><dd><span class="bar" style="width:89.5%" aria-hidden="true"></span><span>0.36</span></dd></div><div><dt>3,600 to 3,800 m</dt><dd><span class="bar" style="width:80.2%" aria-hidden="true"></span><span>0.32</span></dd></div></dl>
+          <dl class="bars"><div><dt>4,800 to 5,000 m</dt><dd><span class="bar" style="width:9.2%" aria-hidden="true"></span><span>0.04</span></dd></div><div><dt>4,600 to 4,800 m</dt><dd><span class="bar" style="width:16.8%" aria-hidden="true"></span><span>0.07</span></dd></div><div><dt>4,400 to 4,600 m</dt><dd><span class="bar" style="width:42.2%" aria-hidden="true"></span><span>0.17</span></dd></div><div><dt>4,200 to 4,400 m</dt><dd><span class="bar" style="width:76.5%" aria-hidden="true"></span><span>0.31</span></dd></div><div><dt>4,000 to 4,200 m</dt><dd><span class="bar" style="width:92.2%" aria-hidden="true"></span><span>0.37</span></dd></div><div><dt>3,800 to 4,000 m</dt><dd><span class="bar" style="width:89.8%" aria-hidden="true"></span><span>0.36</span></dd></div><div><dt>3,600 to 3,800 m</dt><dd><span class="bar" style="width:79.0%" aria-hidden="true"></span><span>0.32</span></dd></div></dl>
         </div>
       </div>
     </section>
@@ -194,7 +195,7 @@
         <div class="method">
           <div>
             <h3 class="card-title">Earth Engine script</h3>
-            <p>The script takes the 29 Sentinel-2 scenes from 10 July to 31 August 2026 that were under 60 percent cloud, removes cloud and shadow, and keeps the median NDVI of each pixel.</p>
+            <p>The script takes the 29 Sentinel-2 scenes from 10 July to 31 August 2026 that were under 60 percent cloud, removes cloud and shadow, and keeps the median NDVI of each 10 metre pixel. That is 15.9 million pixels, the finest these Sentinel-2 bands record.</p>
             <p>The class limits (0.1, 0.2, 0.35 and 0.5) were chosen for this project. They have not been checked against field plots.</p>
             <a class="button" href="https://github.com/muhammad1502/Deosai-Vegetation-Web-GIS-Lab-Assignment-4/blob/main/gee/ndvi_deosai.js" target="_blank" rel="noopener noreferrer"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></svg>Full script<span class="visually-hidden">, opens in a new tab</span></a>
           </div>
