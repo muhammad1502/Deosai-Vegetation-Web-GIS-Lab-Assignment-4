@@ -11,7 +11,7 @@ A one-page Web GIS that shows where vegetation grew in Deosai National Park in s
 
 | Part | Where |
 | --- | --- |
-| Build | 1,704 one-kilometre squares with NDVI, cover class and elevation, shared publicly in ArcGIS Online; NDVI tiles at 10 m; 159,266 hectare readings |
+| Build | 1,704 one-kilometre squares with NDVI, cover class and elevation, published as a hosted feature layer; NDVI tiles at 10 m; 159,266 hectare readings |
 | Code | `public/`: basemaps, layer switches, legend, pop-ups, search, zoom and CSV download |
 | Analyze | `gee/ndvi_deosai.js`: median Sentinel-2 NDVI, 10 July to 31 August 2026 |
 | Reflect | The "Comparing the platforms" section of the page |
@@ -30,12 +30,16 @@ The class limits (0.1, 0.2, 0.35 and 0.5) were chosen for this project and have 
 
 | Limit | Evidence |
 | --- | --- |
-| No hosted feature layer from a free account | Esri's [ArcGIS Online FAQ](https://doc.esri.com/en/arcgis-online/latest/reference/faq.html), "What are the limitations of a public account?", lists publishing hosted layers among the things a public account cannot do |
+| A hosted layer that needs no key | A free public account cannot publish hosted layers ([ArcGIS Online FAQ](https://doc.esri.com/en/arcgis-online/latest/reference/faq.html)). A free Location Platform account can, but [does not allow public sharing](https://location.arcgis.com/help/layers-and-data-services/) and asks for an API key instead |
 | No NDVI finer than 10 m | The Earth Engine script prints the native pixel size of bands B4 and B8: 10 and 10 |
 
-The map therefore reads the GeoJSON item shared in ArcGIS Online. To use a hosted layer, publish `public/data/deosai_vegetation_grid.geojson` from an organizational account, share it with everyone, and put its `/FeatureServer/0` address in `HOSTED_LAYER` at the top of `public/app.js`.
+## Where the map data comes from
 
-If ArcGIS Online does not answer, the page falls back to the copy in `public/data/` and says so under the map.
+1. **Hosted feature layer** `Deosai_Vegetation_Grid_2026`, published from an ArcGIS Location Platform account. The key in `public/app.js` is public on purpose: it can only query this layer, only from the live site, and it expires on 20 December 2027.
+2. **Public GeoJSON item** in ArcGIS Online with the same data. It takes over if the hosted layer does not answer, for example when its free monthly quota is used up, and whenever the site runs on another address such as localhost.
+3. **The copy in `public/data/`**, if ArcGIS Online does not answer either.
+
+The line under the map says which one is in use.
 
 ## Rebuild the data
 

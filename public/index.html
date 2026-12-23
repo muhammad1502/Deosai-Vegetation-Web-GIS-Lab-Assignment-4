@@ -225,7 +225,7 @@ var ndvi = scenes.map(maskClouds)
         <h2 class="section-headline" id="reflection-title">Comparing the platforms</h2>
         <blockquote class="pull">“Earth Engine to analyse, ArcGIS Online to host, the JavaScript SDK to present.”</blockquote>
         <div class="reflection">
-          <p>ArcGIS Online asked for the least code. Uploading one GeoJSON file, describing it and sharing it took a few forms. The cost is control: a free public account cannot publish a hosted feature layer, and styling stays within the options it offers.</p>
+          <p>ArcGIS Online asked for the least code. Uploading one GeoJSON file, describing it and sharing it took a few forms. The cost is control: a free public account cannot publish a hosted feature layer, so I used an ArcGIS Location Platform account for that, and styling stays within the options it offers.</p>
           <p>The ArcGIS Maps SDK for JavaScript sat at the other end. Every layer, button and transition is code, so the page behaves the way I want, but it needed HTML, CSS and JavaScript, plus testing on phones and in both themes.</p>
           <p>Google Earth Engine did the heavy analysis. A short script filtered 29 Sentinel-2 scenes, masked cloud and computed a median NDVI without downloading any imagery. Its limits are compute quotas, a plain map display, and results that depend on choices such as dates, cloud masks and class limits. NDVI also cannot identify species, and snow, water and thin soil all read low.</p>
           <p>Together they split the work well: Earth Engine to analyse, ArcGIS Online to host, the JavaScript SDK to present. For a quick map I would stay in ArcGIS Online. For full control over the final output I would write the code again.</p>

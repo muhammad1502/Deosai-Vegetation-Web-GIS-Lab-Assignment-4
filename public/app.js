@@ -1,12 +1,13 @@
-// Where the grid comes from, in the order they are tried. A free ArcGIS public
-// account cannot publish a hosted feature layer, so the map reads the shared
-// GeoJSON item. Once a hosted layer exists, put its /FeatureServer/0 address here.
-const HOSTED_LAYER = "";
+// Where the grid comes from, in the order they are tried: the hosted feature layer,
+// then the same data as a public GeoJSON item, then the copy in this site.
+const HOSTED_LAYER = "https://services1.arcgis.com/EKNbkIb3eUUyvOtm/arcgis/rest/services/Deosai_Vegetation_Grid_2026/FeatureServer/0";
+// Meant to be public: this key can only query that one layer, and only from the live site's address.
+const HOSTED_KEY = "AAPTa998yHUNnM03OKXKGvoGmaA..dxVJgSkZyCVmcz-7cXM2O62RKnDlyePI6aujU7Uj5Xjx3E11FrrjWxt22qV7PuTtyx9LsU8FXASr4xtJa1oHOqJebXFSnmHXZOxrGamikksmhyqFFtwAKzmU1Sv3a79mJUz1HrTVYr7kxdEAoBVc98wx6AaLoe3Jg35E5kRGcjJqed22GwjXzPz1Czw3PaWaOAd2RiI-iVXQQHBYCfd4TJIuvkvjgdr8IQ..AT1_RbayKifg";
 const SOURCES = [
-  { type: "FeatureLayer", url: HOSTED_LAYER, note: "live from the hosted feature layer" },
+  { type: "FeatureLayer", url: HOSTED_LAYER, apiKey: HOSTED_KEY, note: "live from the hosted feature layer" },
   { type: "GeoJSONLayer", url: "https://www.arcgis.com/sharing/rest/content/items/e2bef9d07c0a425aab473ebd2f920487/data", note: "live from ArcGIS Online" },
   { type: "GeoJSONLayer", url: "/data/deosai_vegetation_grid.geojson", note: "from a saved copy, because ArcGIS Online did not answer" }
-].filter((s) => s.url);
+];
 const SAVED_KEY = "deosai-saved";
 
 const RAMP = ["#e3fdfd", "#a6e3e9", "#71c9ce", "#2e8f96", "#0e4a50"];
@@ -88,6 +89,9 @@ const gridOptions = () => ({
   title: "Deosai vegetation grid",
   outFields: ["*"],
   opacity: 0.88,
+  // The hosted layer is set to hide when the whole park is in view.
+  minScale: 0,
+  maxScale: 0,
   renderer: renderer("ndvi"),
   popupTemplate: {
     title: "Square {cell_id}",
@@ -106,10 +110,12 @@ const gridOptions = () => ({
 });
 
 async function loadGrid() {
-  for (const { type, url, note } of SOURCES) {
-    const layer = new sdk[type]({ url, copyright: "Copernicus Sentinel data 2026", ...gridOptions() });
+  for (const { type, url, apiKey, note } of SOURCES) {
+    const layer = new sdk[type]({ url, ...(apiKey && { apiKey }), copyright: "Copernicus Sentinel data 2026", ...gridOptions() });
     try {
       await layer.load();
+      // The layer can load yet refuse queries, for example once its monthly quota is used up.
+      await layer.queryFeatureCount();
       return { layer, note };
     } catch (err) {
       console.warn(`${url} did not load.`, err);
@@ -479,7 +485,11 @@ download.addEventListener("click", async () => {
     while (rows.length < total) {
       const { features } = await grid.queryFeatures({ where: "1=1", outFields: fields, returnGeometry: false, orderByFields: ["cell_id"], start: rows.length, num: PAGE });
       if (!features.length) throw new Error("The layer stopped early");
-      rows.push(...features.map((f) => fields.map((k) => f.attributes[k]).join(",")));
+      rows.push(...features.map((f) => fields.map((k) => {
+        // The hosted layer stores 32-bit decimals, which would print as 0.25600001.
+        const value = f.attributes[k];
+        return typeof value === "number" ? Number(value.toFixed(3)) : value;
+      }).join(",")));
       download.style.setProperty("--progress", rows.length / total);
       label.textContent = `${Math.round((rows.length / total) * 100)}%`;
       await new Promise(requestAnimationFrame);
