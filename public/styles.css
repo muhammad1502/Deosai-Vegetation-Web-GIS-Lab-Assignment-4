@@ -274,8 +274,6 @@ h3.eyebrow { margin-bottom: 12px; }
 .hero-content {
   display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: center; gap: 32px;
   width: 100%; max-width: calc(var(--content-width) + var(--gutter) * 2); margin: 0 auto; padding: 32px var(--gutter);
-  /* Fades the copy and the picture as one group, so nothing shows through where they overlap. */
-  opacity: calc(1 - var(--recede, 0) * 0.55);
   translate: 0 calc(var(--recede, 0) * 48px);
 }
 .hero-copy { position: relative; z-index: 1; }
@@ -455,6 +453,7 @@ mark { margin: 0 -0.22em; padding: 0.08em 0.22em; border-radius: 0.3em; backgrou
 .compare img:first-child { clip-path: inset(0 0 0 calc(var(--split) * 1%)); }
 .compare-tags { position: absolute; inset: 0 0 auto; display: flex; justify-content: space-between; transition: opacity 0.25s var(--ease-nav); }
 .compare-tags span { padding: 4px 12px; border-radius: 980px; background: var(--fill-quiet); font-size: 14px; font-weight: 600; }
+/* The labels fade as one group, so the slider line never shows through them unevenly. */
 .is-dragging .compare-tags { opacity: 0.3; }
 .compare-line { position: absolute; top: 0; bottom: 0; left: calc(var(--split) * 1%); width: 2px; margin-left: -1px; background: var(--text); pointer-events: none; }
 .compare-handle { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 48px; height: 48px; margin: -24px; border-radius: 16px; background: var(--btn-bg); color: var(--btn-text); box-shadow: var(--shadow); transform: rotate(var(--tilt, 0deg)); }
